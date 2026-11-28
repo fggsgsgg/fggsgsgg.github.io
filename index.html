@@ -13,6 +13,7 @@ body{min-height:100vh;background:radial-gradient(900px 520px at 8% -10%,#fff8f1 
 .screen{display:none}
 .screen.show{display:block;animation:rise .45s cubic-bezier(.22,.82,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero{display:block;width:100%;border-radius:20px;margin:0 0 24px;mix-blend-mode:multiply}
 .logo{width:46px;height:46px;border-radius:50%;background:#b98a6a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;margin-bottom:20px;box-shadow:0 8px 20px rgba(185,138,106,.28)}
 h1{font-size:clamp(26px,7.2vw,34px);line-height:1.34;font-weight:800;margin:0 0 4px}
 h1 em{font-style:normal;color:#b07a55}
@@ -83,7 +84,7 @@ h1 em{font-style:normal;color:#b07a55}
 <div class="wrap">
 
 <section id="start" class="screen show">
-  <div class="logo">猫</div>
+  <img class="hero" src="img/hero.jpg" alt="三只猫在你面前坐好">
   <h1>测一测｜你的内在人格<br>对应哪只<em>猫</em></h1>
   <p class="sub">24 道生活里的小事。没有标准答案，也不用懂猫。<br>别想太久，第一反应最准。</p>
   <div class="invite" id="invite"></div>
