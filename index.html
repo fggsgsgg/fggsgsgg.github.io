@@ -51,6 +51,20 @@ h1 em{font-style:normal;color:#b07a55}
 .blk li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:#c99a76}
 .acts{margin-top:30px;display:flex;flex-direction:column;gap:11px}
 .foot{text-align:center;font-size:12px;color:#a99c90;margin-top:24px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:24px 0 10px}
+@media(min-width:480px){.grid{gap:13px}}
+.gcard{position:relative;background:rgba(255,255,255,.84);border:1px solid #e9dfd2;border-radius:15px;padding:9px 8px 11px;text-align:center;cursor:pointer;transition:transform .16s,box-shadow .2s}
+.gcard:active{transform:scale(.972)}
+.gcard img{width:100%;display:block;border-radius:11px;mix-blend-mode:multiply}
+.gnum{position:absolute;left:9px;top:8px;font-size:10px;letter-spacing:.14em;color:#c1b1a2;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:8px}
+.gname{font-size:13px;font-weight:700;margin-top:7px}
+.gslogan{font-size:10.5px;color:#a99c90;line-height:1.45;margin-top:2px}
+.gal-t{font-size:clamp(21px,5.8vw,27px);line-height:1.4;font-weight:800;margin:14px 0 0}
+.gal-t em{font-style:normal;color:#b07a55}
+.gmodal-name{font-size:19px;font-weight:800;margin:14px 0 2px}
+.linkline{margin-top:13px}
+.gl{color:#a97b57;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
 .modal{position:fixed;inset:0;background:rgba(40,32,28,.72);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
 .modal.show{display:flex}
 .modal-in{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:14px;text-align:center}
@@ -66,15 +80,16 @@ h1 em{font-style:normal;color:#b07a55}
 <section id="start" class="screen show">
   <div class="logo">猫</div>
   <h1>测一测｜你的内在人格<br>对应哪只<em>猫</em></h1>
-  <p class="sub">32 道生活里的小事。没有标准答案，也不用懂猫。<br>别想太久，第一反应最准。</p>
+  <p class="sub">24 道生活里的小事。没有标准答案，也不用懂猫。<br>别想太久，第一反应最准。</p>
   <div class="invite" id="invite"></div>
-  <div class="tags"><span class="tag">32 题 · 约 2 分钟</span><span class="tag">可反复重测</span><span class="tag">测完可存结果卡</span></div>
+  <div class="tags"><span class="tag">24 题 · 约 1 分半</span><span class="tag">可反复重测</span><span class="tag">测完可存结果卡</span></div>
   <button class="btn main" onclick="startTest()">开始测试</button>
   <p class="tiny">题目只关于你的习惯、反应和偏好<br>与对错无关</p>
+  <p class="tiny linkline">想先看看它们？<span class="gl" onclick="showGallery()">打开猫猫图鉴（12 只）→</span></p>
 </section>
 
 <section id="quiz" class="screen">
-  <div class="bar-top"><span id="counter">1 / 32</span><span id="pct">0%</span></div>
+  <div class="bar-top"><span id="counter">1 / 24</span><span id="pct">0%</span></div>
   <div class="bar"><i id="barFill"></i></div>
   <div class="qcard" id="qcard">
     <p class="qnum">Q<span id="qnum">01</span></p>
@@ -97,9 +112,22 @@ h1 em{font-style:normal;color:#b07a55}
   <div class="acts">
     <button class="btn main" onclick="makeCard()">生成结果卡（可存图发笔记）</button>
     <button class="btn ghost" onclick="copyShare()" id="copyBtn">复制分享语和链接</button>
+    <button class="btn ghost" onclick="showGallery()">看看另外 11 只猫 · 图鉴</button>
     <button class="btn ghost" onclick="startTest()">重新测试</button>
   </div>
   <p class="foot">结果只是一面镜子，不是一张标签。<br>换一天再测，可能会遇见另一只。</p>
+</section>
+
+<section id="gallery" class="screen">
+  <span class="badge">猫猫图鉴</span>
+  <h1 class="gal-t">12 只猫，<br>你只会是其中<em>一只</em></h1>
+  <p class="sub">先看看它们都是谁。点开能看一句话人设，<br>但只有做完 24 题，才知道自己是哪只。</p>
+  <div class="grid" id="grid"></div>
+  <div class="acts">
+    <button class="btn main" onclick="startTest()">开始测试</button>
+    <button class="btn ghost" onclick="show('start')">返回首页</button>
+  </div>
+  <p class="foot">图鉴 12 只，每只都有对应的人。测完再来看，会更有意思。</p>
 </section>
 
 </div>
@@ -110,6 +138,16 @@ h1 em{font-style:normal;color:#b07a55}
     <img id="cardImg" alt="结果卡">
     <p>手机长按图片保存，或点下面下载</p>
     <a class="btn main" id="dlBtn" download="猫系人格结果卡.png" style="text-decoration:none;text-align:center">下载图片</a>
+  </div>
+</div>
+
+<div class="modal" id="gmodal">
+  <button class="close" onclick="closeGmodal()">×</button>
+  <div class="modal-in">
+    <img id="gImg" alt="">
+    <div class="gmodal-name" id="gName"></div>
+    <p id="gDesc"></p>
+    <button class="btn main" onclick="closeGmodal();startTest()">测测我是哪只</button>
   </div>
 </div>
 
@@ -126,11 +164,6 @@ const QS = [
 ["先看这人值不值得",[0,0,0,1,2,0]],
 ["说「我问下朋友」，先拖着",[1,0,0,1,0,0]],
 ["装作没听见",[0,2,0,0,0,1]]]},
-{q:"你最希望别人怎么记得你？",o:[
-["靠得住",[1,0,0,0,2,0]],
-["有意思",[0,0,2,0,0,1]],
-["温柔",[1,0,0,2,0,0]],
-["不记得也行",[0,2,0,0,0,1]]]},
 {q:"周末醒来，第一件事是？",o:[
 ["看有没有人找我",[2,0,0,1,0,0]],
 ["再躺一会儿",[0,1,0,0,0,2]],
@@ -166,26 +199,11 @@ const QS = [
 ["补位那个",[2,0,0,1,0,0]],
 ["出主意那个",[0,0,2,0,1,0]],
 ["跟着走，不扛事",[0,1,0,0,0,2]]]},
-{q:"新东西买回来，你？",o:[
-["先读说明书",[0,0,0,1,2,0]],
-["直接上手试",[0,0,2,0,0,0]],
-["放着，过两天再说",[0,0,0,0,0,2]],
-["问问别人怎么用",[1,0,0,1,0,0]]]},
 {q:"有人踩到你底线，你？",o:[
 ["当场说清楚",[0,0,2,0,1,0]],
 ["忍着，然后慢慢疏远",[0,1,0,2,0,0]],
 ["先冷静，再决定说不说",[0,0,0,0,1,1]],
 ["算了，不跟人计较",[1,0,0,0,0,2]]]},
-{q:"你的包里通常？",o:[
-["什么都备着",[0,0,0,1,2,0]],
-["只有手机和钥匙",[0,0,1,0,0,2]],
-["一堆好看但没用的小东西",[0,0,1,1,0,0]],
-["别人可能需要的东西",[2,0,0,0,1,0]]]},
-{q:"看到有人插到你前面？",o:[
-["直接说",[0,0,2,0,1,0]],
-["忍着不说",[0,1,0,1,0,0]],
-["找工作人员",[0,0,0,1,2,0]],
-["拍下来",[0,0,1,1,0,0]]]},
 {q:"你更怕哪一种？",o:[
 ["被忽视",[2,0,0,1,0,0]],
 ["被管着",[0,2,1,0,0,0]],
@@ -216,11 +234,6 @@ const QS = [
 ["太黏人",[0,2,0,0,1,0]],
 ["冷冰冰",[1,0,0,2,0,0]],
 ["什么事都较真",[0,0,1,0,0,2]]]},
-{q:"吃到很好吃的东西，你？",o:[
-["想带别人来吃一次",[2,0,0,1,0,0]],
-["自己吃完就走",[0,1,0,0,0,1]],
-["研究怎么做出来的",[0,0,1,0,2,0]],
-["先拍下来",[0,0,1,1,0,0]]]},
 {q:"一个人在家待三天，你？",o:[
 ["挺好，很舒服",[0,2,0,0,0,1]],
 ["会主动约人",[2,0,1,0,0,0]],
@@ -231,16 +244,6 @@ const QS = [
 ["懒得管",[0,2,0,0,0,1]],
 ["心里难受很久",[1,0,0,2,0,0]],
 ["找第三个人解释",[1,0,0,0,1,0]]]},
-{q:"你的时间更多花在？",o:[
-["把该做的事做完",[0,0,1,0,2,0]],
-["陪人",[2,0,0,1,0,0]],
-["想事情",[0,0,0,2,0,0]],
-["玩，随便玩",[0,0,1,0,0,2]]]},
-{q:"第一次去一个新地方，你？",o:[
-["先绕一圈看全貌",[0,0,1,0,1,0]],
-["找个最舒服的角落",[0,1,0,0,0,2]],
-["跟人搭话",[1,0,2,0,0,0]],
-["先拍照记录",[1,0,0,1,0,0]]]},
 {q:"别人哭了，你？",o:[
 ["递纸巾，陪着",[2,0,0,1,0,0]],
 ["帮他想办法解决",[1,0,0,0,2,0]],
@@ -261,11 +264,6 @@ const QS = [
 ["到处跑",[0,0,2,0,0,1]],
 ["有人一起",[2,0,0,1,0,0]],
 ["事情在自己手里",[0,0,0,0,2,0]]]},
-{q:"送人礼物，你更常？",o:[
-["送实用的",[0,0,0,0,2,0]],
-["送好看的",[0,0,1,1,0,0]],
-["送他提过的东西",[2,0,0,1,0,0]],
-["送自己觉得好的",[0,0,1,0,0,1]]]},
 {q:"朋友说你有点像？",o:[
 ["会撒娇，但有底线",[1,0,0,0,1,0]],
 ["话不多，但很准",[0,2,0,1,0,0]],
@@ -316,6 +314,9 @@ const CATS = [
  w:["你不怕被当成异类，甚至有点享受。","你很主动，喜欢就会直接靠近。","你身上有一种奇怪的亲和力。"],
  e:["你交朋友很快，但深交很慢。","你不太在意别人评价你的外表。","被说「特别」的时候，你会偷偷高兴。"]}
 ];
+
+/* 分布校准：让 12 只猫都容易被抽到（每只约 8%） */
+const OFF=[-0.065,-0.081,-0.028,-0.021,-0.003,-0.014,0.078,-0.017,-0.026,0.059,-0.02,0.137];
 
 let bank=[0,0,0,0,0,0], ans=[], idx=0, maxP=[0,0,0,0,0,0], locked=false;
 
@@ -368,11 +369,11 @@ function finish(){
   ans.forEach((a,i)=>{QS[i].o[a][1].forEach((v,d)=>bank[d]+=v)});
   const u=bank.map((v,i)=>v/maxP[i]*100-BASE[i]);
   let best=null,bs=-1;
-  CATS.forEach(cat=>{
+  CATS.forEach((cat,ci)=>{
     const f=cat.d.map((v,i)=>v*20-BASE[i]);
     let dot=0,na=0,nb=0;
     for(let i=0;i<6;i++){dot+=u[i]*f[i];na+=u[i]*u[i];nb+=f[i]*f[i]}
-    const sim=dot/(Math.sqrt(na*nb)||1);
+    const sim=dot/(Math.sqrt(na*nb)||1)+OFF[ci];
     if(sim>bs){bs=sim;best=cat}
   });
   fill(best);
@@ -463,6 +464,30 @@ function wrap(ctx,text,x,y,maxW,lh){
   if(line){ctx.fillText(line,x,y);y+=lh}
   return y;
 }
+
+
+/* 图鉴：12 只猫的卡片墙 */
+function buildGallery(){
+  const g=document.getElementById("grid");
+  if(g.dataset.ready)return;
+  CATS.forEach((c,i)=>{
+    const d=document.createElement("div");
+    d.className="gcard";
+    d.innerHTML='<span class="gnum">'+String(i+1).padStart(2,"0")+'</span><img src="'+c.img+'" alt="'+c.n+'" loading="lazy"><div class="gname">'+c.n+'</div><div class="gslogan">「'+c.s+'」</div>';
+    d.onclick=()=>openCat(i);
+    g.appendChild(d);
+  });
+  g.dataset.ready="1";
+}
+function openCat(i){
+  const c=CATS[i];
+  document.getElementById("gImg").src=c.img;
+  document.getElementById("gName").textContent=c.n;
+  document.getElementById("gDesc").textContent=c.t;
+  document.getElementById("gmodal").classList.add("show");
+}
+function closeGmodal(){document.getElementById("gmodal").classList.remove("show")}
+function showGallery(){buildGallery();show("gallery")}
 
 function closeModal(){document.getElementById("modal").classList.remove("show")}
 
