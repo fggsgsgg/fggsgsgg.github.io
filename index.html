@@ -38,7 +38,9 @@ h1 em{font-style:normal;color:#b07a55}
 .opts{display:flex;flex-direction:column;gap:11px}
 .opt{width:100%;text-align:left;padding:15px 17px;border-radius:14px;border:1px solid #e9dfd2;background:rgba(255,255,255,.88);font-size:15.5px;line-height:1.6;color:#3c342c;font-family:inherit;cursor:pointer;transition:all .18s ease}
 .opt:hover{border-color:#dcc9b7;background:#fff}
+.opt{position:relative}
 .opt:active{transform:scale(.985)}
+.opt.sel::after{content:"✓";position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#c08a63;font-size:15px;font-weight:700}
 .opt.sel{border-color:#c08a63;background:#fdf2e9;color:#8f5f3c;box-shadow:0 0 0 3px rgba(192,138,99,.13)}
 .back{margin-top:20px;background:none;border:0;color:#ab9d90;font-size:13px;cursor:pointer;padding:6px 2px;font-family:inherit}
 .catpic{display:block;width:100%;max-width:272px;margin:0 auto 6px;border-radius:18px;mix-blend-mode:multiply}
@@ -506,10 +508,15 @@ function drawCard(cat,img){
     y=wrap(x,t,136,y,800,58)+30;
   });
 
-  x.fillStyle="#a2958a";x.font="28px sans-serif";
+  x.fillStyle="#b07a55";x.font="26px sans-serif";
+  x.fillText("小 彩 蛋",90,1520);
+  x.fillStyle="#5d544b";x.font="34px sans-serif";
+  wrap(x,cat.e[0],90,1578,900,50);
+
+  x.fillStyle="#8d8176";x.font="28px sans-serif";
   x.fillText("@ivy · 测测你是哪只猫",90,1730);
   x.fillStyle="#b3a294";x.fillRect(90,1756,120,3);
-  x.fillStyle="#bfb0a2";x.font="24px sans-serif";
+  x.fillStyle="#a99c90";x.font="24px sans-serif";
   x.fillText("fggsgsgg.github.io",90,1798);
 
   let url="";
