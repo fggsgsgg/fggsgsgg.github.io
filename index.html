@@ -465,7 +465,7 @@ function saveCard(){
   const say=(t)=>{if(tip)tip.textContent=t};
 
   const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  const inApp=/MicroMessenger|XHS|xiaohongshu|Weibo|QQ/i.test(ua);
+  const inApp=/MicroMessenger|XHS|xiaohongshu|Weibo|QQ|aweme|BytedanceWebview/i.test(ua);
 
   /* 小红书、微信等 App 内置浏览器会拦截下载，只能长按 */
   if(inApp){
@@ -483,7 +483,7 @@ function saveCard(){
   })();
 
   /* 手机上优先用系统分享面板，里面可以直接“存储图像” */
-  if((isIOS||/Android/.test(ua))&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+  if(isIOS&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
     navigator.share({files:[file]}).then(()=>say("")).catch(()=>{
       say("没存上就长按上面的图片，选“存储图像”");
     });
