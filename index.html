@@ -475,10 +475,15 @@ function drawCard(cat,img){
   x.fillStyle="#b3a294";x.fillRect(90,178,80,3);
 
   if(img){
-    const s=520;
+    const s=520,sx=(1080-s)/2,sy=205;
+    x.save();
+    x.fillStyle="rgba(255,255,255,.55)";
+    x.beginPath();
+    if(x.roundRect){x.roundRect(sx-18,sy-18,s+36,s+36,30)}else{x.rect(sx-18,sy-18,s+36,s+36)}
+    x.fill();x.restore();
     x.save();
     x.globalCompositeOperation="multiply";
-    x.drawImage(img,(1080-s)/2,205,s,s);
+    x.drawImage(img,sx,sy,s,s);
     x.restore();
   }else{
     x.fillStyle=cat.c[2]+"33";x.beginPath();x.arc(540,450,150,0,Math.PI*2);x.fill();
