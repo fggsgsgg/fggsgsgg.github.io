@@ -447,7 +447,9 @@ function copyShare(){
 }
 
 function toast(msg){
-  const b=document.getElementById("copyBtn");const old=b.textContent;
+  const b=document.getElementById("copyBtn");
+  if(!b)return;
+  const old=b.textContent;
   b.textContent=msg;setTimeout(()=>{b.textContent=old},1500);
 }
 
