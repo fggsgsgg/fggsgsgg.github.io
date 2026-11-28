@@ -27,6 +27,9 @@ h1 em{font-style:normal;color:#b07a55}
 .ghost{background:rgba(255,255,255,.76);color:#a97b57;border:1px solid rgba(169,123,87,.34)}
 .tiny{font-size:12.5px;color:#a3968a;text-align:center;margin-top:15px;line-height:1.7}
 .bar-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;letter-spacing:.08em;color:#9a8e82;margin-bottom:9px}
+.bar-right{display:flex;align-items:center;gap:8px}
+.snd{background:none;border:0;font-size:15px;line-height:1;padding:2px 3px;cursor:pointer;font-family:inherit;opacity:.8;transition:transform .12s}
+.snd:active{transform:scale(.88);opacity:1}
 .bar{height:5px;border-radius:99px;background:#e9dfd2;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#d3a482,#ab7a55);transition:width .38s ease}
 .qcard{margin-top:26px}
@@ -89,7 +92,7 @@ h1 em{font-style:normal;color:#b07a55}
 </section>
 
 <section id="quiz" class="screen">
-  <div class="bar-top"><span id="counter">1 / 24</span><span id="pct">0%</span></div>
+  <div class="bar-top"><span id="counter">1 / 24</span><span class="bar-right"><span id="pct">0%</span><button class="snd" id="sndBtn" onclick="toggleSound()" aria-label="音效开关">🔉</button></span></div>
   <div class="bar"><i id="barFill"></i></div>
   <div class="qcard" id="qcard">
     <p class="qnum">Q<span id="qnum">01</span></p>
@@ -315,6 +318,39 @@ const CATS = [
  e:["你交朋友很快，但深交很慢。","你不太在意别人评价你的外表。","被说「特别」的时候，你会偷偷高兴。"]}
 ];
 
+
+/* ---------- 音效：纯 Web Audio 合成，不依赖任何音频文件 ---------- */
+let AC=null, soundOn=true;
+try{soundOn = localStorage.getItem("catSound")!=="off"}catch(e){}
+function ac(){
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C()}
+  if(AC.state==="suspended"){AC.resume()}
+  return AC;
+}
+function beep(f1,f2,dur,vol){
+  if(!soundOn)return;
+  try{
+    const a=ac(),o=a.createOscillator(),gn=a.createGain(),t=a.currentTime;
+    o.type="sine";
+    o.frequency.setValueAtTime(f1,t);
+    o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    gn.gain.setValueAtTime(0.0001,t);
+    gn.gain.linearRampToValueAtTime(vol,t+0.012);
+    gn.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(gn);gn.connect(a.destination);
+    o.start(t);o.stop(t+dur+0.03);
+  }catch(e){}
+}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+function toggleSound(){
+  soundOn=!soundOn;
+  try{localStorage.setItem("catSound",soundOn?"on":"off")}catch(e){}
+  updSnd();
+  if(soundOn)beep(880,760,0.08,0.05);
+  toast(soundOn?"音效已开":"音效已关");
+}
+function updSnd(){const b=document.getElementById("sndBtn");if(b)b.textContent=soundOn?"🔉":"🔇"}
+
 /* 分布校准：让 12 只猫都容易被抽到（每只约 8%） */
 const OFF=[-0.065,-0.081,-0.028,-0.021,-0.003,-0.014,0.078,-0.017,-0.026,0.059,-0.02,0.137];
 
@@ -352,6 +388,7 @@ function render(){
 function pick(i,el){
   if(locked)return;locked=true;
   el.classList.add("sel");
+  beep(780,560,0.07,0.055);buzz(8);
   setTimeout(()=>{
     ans[idx]=i;idx++;
     locked=false;
@@ -378,6 +415,9 @@ function finish(){
   });
   fill(best);
   show("result");
+  beep(620,880,0.28,0.07);
+  setTimeout(()=>beep(980,1240,0.22,0.05),240);
+  buzz(14);
 }
 
 function fill(cat){
@@ -409,44 +449,66 @@ function toast(msg){
   b.textContent=msg;setTimeout(()=>{b.textContent=old},1500);
 }
 
-/* 生成 1080×1920 结果卡，方便直接发笔记 */
+/* 生成 1080×1920 结果卡，带猫插图，方便直接发笔记 */
 function makeCard(){
   const cat=window.CUR;
+  /* file:// 本地打开时画布会被图片污染，先用不带插图的方式出图 */
+  if(location.protocol.indexOf("http")!==0){drawCard(cat,null);return}
+  const img=new Image();
+  img.onload=()=>drawCard(cat,img);
+  img.onerror=()=>drawCard(cat,null);
+  img.src=cat.img;
+}
+
+function drawCard(cat,img){
   const cv=document.createElement("canvas");cv.width=1080;cv.height=1920;
   const x=cv.getContext("2d");
   const g=x.createLinearGradient(0,0,0,1920);
   g.addColorStop(0,"#ffffff");g.addColorStop(.45,cat.c[0]);g.addColorStop(1,cat.c[1]);
   x.fillStyle=g;x.fillRect(0,0,1080,1920);
   x.fillStyle=cat.c[2]+"22";
-  x.beginPath();x.arc(880,260,190,0,Math.PI*2);x.fill();
-  x.beginPath();x.arc(160,1560,140,0,Math.PI*2);x.fill();
+  x.beginPath();x.arc(900,300,175,0,Math.PI*2);x.fill();
+  x.beginPath();x.arc(140,1600,125,0,Math.PI*2);x.fill();
 
   x.fillStyle="#8d8176";x.font="30px sans-serif";
-  x.fillText("猫 系 人 格 测 试",90,180);
-  x.fillStyle="#b3a294";x.fillRect(90,206,80,3);
+  x.fillText("猫 系 人 格 测 试",90,152);
+  x.fillStyle="#b3a294";x.fillRect(90,178,80,3);
 
-  x.fillStyle="#2f2a25";x.font="bold 118px sans-serif";
-  x.fillText(cat.n,86,430);
+  if(img){
+    const s=520;
+    x.save();
+    x.globalCompositeOperation="multiply";
+    x.drawImage(img,(1080-s)/2,205,s,s);
+    x.restore();
+  }else{
+    x.fillStyle=cat.c[2]+"33";x.beginPath();x.arc(540,450,150,0,Math.PI*2);x.fill();
+  }
 
-  x.fillStyle=cat.c[2];x.font="38px sans-serif";
-  wrap(x,cat.t,90,510,900,58);
+  x.fillStyle="#2f2a25";x.font="bold 106px sans-serif";
+  x.fillText(cat.n,86,828);
 
-  x.fillStyle="#7d5238";x.font="bold 56px sans-serif";
-  wrap(x,"「"+cat.s+"」",90,760,900,86);
+  x.fillStyle=cat.c[2];x.font="36px sans-serif";
+  wrap(x,cat.t,90,886,900,52);
 
-  x.fillStyle="#413a32";x.font="40px sans-serif";
-  let y=980;
+  x.fillStyle="#7d5238";x.font="bold 52px sans-serif";
+  wrap(x,"「"+cat.s+"」",90,1006,900,80);
+
+  x.fillStyle="#413a32";x.font="38px sans-serif";
+  let y=1180;
   cat.w.forEach(t=>{
-    x.fillStyle=cat.c[2];x.beginPath();x.arc(102,y-14,9,0,Math.PI*2);x.fill();
+    x.fillStyle=cat.c[2];x.beginPath();x.arc(102,y-13,8,0,Math.PI*2);x.fill();
     x.fillStyle="#413a32";
-    y=wrap(x,t,140,y,820,62)+34;
+    y=wrap(x,t,136,y,800,58)+30;
   });
 
-  x.fillStyle="#a99c90";x.font="30px sans-serif";
-  x.fillText("测测你是哪只猫",90,1770);
-  x.fillStyle="#b3a294";x.fillRect(90,1800,120,3);
+  x.fillStyle="#a2958a";x.font="28px sans-serif";
+  x.fillText("@ivy · 测测你是哪只猫",90,1730);
+  x.fillStyle="#b3a294";x.fillRect(90,1756,120,3);
+  x.fillStyle="#bfb0a2";x.font="24px sans-serif";
+  x.fillText("fggsgsgg.github.io",90,1798);
 
-  const url=cv.toDataURL("image/png");
+  let url="";
+  try{url=cv.toDataURL("image/png")}catch(e){if(img){drawCard(cat,null);return}}
   document.getElementById("cardImg").src=url;
   document.getElementById("dlBtn").href=url;
   document.getElementById("dlBtn").download="猫系人格-"+cat.n+".png";
@@ -465,6 +527,8 @@ function wrap(ctx,text,x,y,maxW,lh){
   return y;
 }
 
+
+updSnd();
 
 /* 图鉴：12 只猫的卡片墙 */
 function buildGallery(){
