@@ -79,6 +79,12 @@ h1 em{font-style:normal;color:#b07a55}
 .saveTip{display:block;font-size:12px;color:#b07a55;line-height:1.7;margin:-2px 0 8px;min-height:0}
 .modal .btn{font-size:15px;padding:13px}
 .close{position:absolute;top:18px;right:20px;color:#fff;font-size:26px;line-height:1;background:none;border:0;cursor:pointer}
+@media(max-width:560px){
+  .modal{padding:0;align-items:stretch}
+  .modal-in{max-width:none;width:100%;height:100%;border-radius:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px 14px 18px}
+  .modal-in img{width:auto;max-width:100%;max-height:none;flex:1 1 auto;object-fit:contain;border-radius:10px}
+  .modal-in .btn{flex:0 0 auto;padding:14px}
+}
 </style>
 </head>
 <body>
@@ -143,9 +149,9 @@ h1 em{font-style:normal;color:#b07a55}
   <button class="close" onclick="closeModal()">×</button>
   <div class="modal-in">
     <img id="cardImg" alt="结果卡">
-    <p>长按图片可存相册，或点下面按钮</p>
+    <p>长按图片 → 选「存储图像 / 保存图片」<br>微信、小红书里点下载会被拦</p>
     <span class="saveTip" id="saveTip"></span>
-    <button class="btn main" onclick="saveCard()">保存到相册</button>
+    <button class="btn main" onclick="saveCard()">保存 / 分享这张图</button>
   </div>
 </div>
 
@@ -457,49 +463,47 @@ function toast(msg){
 }
 
 
-/* 保存结果卡：按设备能力选路径，App 内置浏览器只能长按 */
+/* 保存结果卡：优先系统分享；笔记本和安卓再试着直接下载；都不行就教长按 */
 function saveCard(){
   const blob=window.CARD_BLOB, name=window.CARD_NAME||"猫系人格结果卡.png";
-  const ua=navigator.userAgent||"";
   const tip=document.getElementById("saveTip");
   const say=(t)=>{if(tip)tip.textContent=t};
+  if(!blob){say("图片还在生成，等一秒再点");return}
 
-  const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  const inApp=/MicroMessenger|XHS|xiaohongshu|Weibo|QQ|aweme|BytedanceWebview/i.test(ua);
+  let file=null;
+  try{file=new File([blob],name,{type:"image/png"})}catch(e){file=null}
 
-  /* 小红书、微信等 App 内置浏览器会拦截下载，只能长按 */
-  if(inApp){
-    say("App 内不让下载，请长按上面的图片保存到相册");
-    return;
-  }
-
-  if(!blob){
-    say("图片还没生成好，稍等一下再点");
-    return;
-  }
-
-  const file=(function(){
-    try{return new File([blob],name,{type:"image/png"})}catch(e){return null}
-  })();
-
-  /* 手机上优先用系统分享面板，里面可以直接“存储图像” */
-  if(isIOS&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
     navigator.share({files:[file]}).then(()=>say("")).catch(()=>{
-      say("没存上就长按上面的图片，选“存储图像”");
+      say("分享面板关掉了。最稳的是长按图片 → 选「存储图像」");
     });
     return;
   }
 
-  /* 桌面和普通安卓浏览器：直接下载 */
+  const ua=navigator.userAgent||"";
+  const mobile=/Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua);
+
+  if(!mobile){
+    try{
+      const a=document.createElement("a");
+      const u=URL.createObjectURL(blob);
+      a.href=u;a.download=name;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),5000);
+      say("已开始下载");
+    }catch(e){ say("下载失败，长按图片保存"); }
+    return;
+  }
+
   try{
     const a=document.createElement("a");
-    const url=URL.createObjectURL(blob);
-    a.href=url;a.download=name;
+    const u=URL.createObjectURL(blob);
+    a.href=u;a.download=name;
     document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),5000);
-    say("已开始下载，去相册或下载列表看看");
+    setTimeout(()=>URL.revokeObjectURL(u),5000);
+    say("如果没弹出保存框，就长按图片 → 选「存储图片」");
   }catch(e){
-    say("下载被拦了，长按上面的图片保存");
+    say("这个浏览器不让下载，长按图片 → 选「存储图片」最稳");
   }
 }
 
@@ -572,12 +576,12 @@ function drawCard(cat,img){
   x.fillText("12 只猫 · 24 道生活小题",90,1798);
 
   function show(b){
-    let url;
-    if(b){url=URL.createObjectURL(b)}
-    else{try{url=cv.toDataURL("image/png")}catch(e){if(img){drawCard(cat,null);return}}}
+    let data="";
+    try{data=cv.toDataURL("image/png")}catch(e){if(img){drawCard(cat,null);return}}
     window.CARD_BLOB=b;
     window.CARD_NAME="猫系人格-"+cat.n+".png";
-    document.getElementById("cardImg").src=url;
+    window.CARD_DATA=data;
+    document.getElementById("cardImg").src=data;
     document.getElementById("saveTip").textContent="";
     document.getElementById("modal").classList.add("show");
   }
