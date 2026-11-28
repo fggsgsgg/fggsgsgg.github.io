@@ -57,7 +57,7 @@ h1 em{font-style:normal;color:#b07a55}
 .gcard:active{transform:scale(.972)}
 .gcard img{width:100%;display:block;border-radius:11px;mix-blend-mode:multiply}
 .gnum{position:absolute;left:9px;top:8px;font-size:10px;letter-spacing:.14em;color:#c1b1a2;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:8px}
-.gname{font-size:13px;font-weight:700;margin-top:7px}
+.gname{font-size:13px;font-weight:700;margin-top:8px;letter-spacing:.02em}
 .gslogan{font-size:10.5px;color:#a99c90;line-height:1.45;margin-top:2px}
 .gal-t{font-size:clamp(21px,5.8vw,27px);line-height:1.4;font-weight:800;margin:14px 0 0}
 .gal-t em{font-style:normal;color:#b07a55}
@@ -69,7 +69,7 @@ h1 em{font-style:normal;color:#b07a55}
 .modal.show{display:flex}
 .modal-in{width:100%;max-width:360px;background:#fff;border-radius:20px;padding:14px;text-align:center}
 .modal img{width:100%;border-radius:12px;display:block}
-.modal p{font-size:12.5px;color:#8d8176;margin:10px 0 8px}
+.modal p{font-size:12.5px;color:#8d8176;margin:10px 0 8px;white-space:pre-line;line-height:1.8}
 .modal .btn{font-size:15px;padding:13px}
 .close{position:absolute;top:18px;right:20px;color:#fff;font-size:26px;line-height:1;background:none;border:0;cursor:pointer}
 </style>
@@ -473,7 +473,7 @@ function buildGallery(){
   CATS.forEach((c,i)=>{
     const d=document.createElement("div");
     d.className="gcard";
-    d.innerHTML='<span class="gnum">'+String(i+1).padStart(2,"0")+'</span><img src="'+c.img+'" alt="'+c.n+'" loading="lazy"><div class="gname">'+c.n+'</div><div class="gslogan">「'+c.s+'」</div>';
+    d.innerHTML='<span class="gnum">'+String(i+1).padStart(2,"0")+'</span><img src="'+c.img+'" alt="'+c.n+'" loading="lazy"><div class="gname">'+c.n+'</div>';
     d.onclick=()=>openCat(i);
     g.appendChild(d);
   });
@@ -483,7 +483,7 @@ function openCat(i){
   const c=CATS[i];
   document.getElementById("gImg").src=c.img;
   document.getElementById("gName").textContent=c.n;
-  document.getElementById("gDesc").textContent=c.t;
+  document.getElementById("gDesc").textContent=c.t+"\n「"+c.s+"」";
   document.getElementById("gmodal").classList.add("show");
 }
 function closeGmodal(){document.getElementById("gmodal").classList.remove("show")}
