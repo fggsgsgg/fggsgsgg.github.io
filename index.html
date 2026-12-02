@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3ece6">
 <title>测一测｜你的内在人格是哪只猫</title>
+<meta name="description" content="24 道生活小题，测出你的内在人格是哪只猫。12 只猫，约 1 分半，测完能存一张结果卡。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="猫系人格测试 · @ivy">
+<meta property="og:title" content="你的内在人格是哪只猫？｜猫系人格测试">
+<meta property="og:description" content="24 道生活小题，12 只猫，约 1 分半。凭第一反应选，测完能存一张结果卡。">
+<meta property="og:url" content="https://fggsgsgg.github.io/">
+<meta property="og:image" content="https://fggsgsgg.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fggsgsgg.github.io/img/og.jpg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -70,6 +81,15 @@ h1 em{font-style:normal;color:#b07a55}
 .gmodal-name{font-size:19px;font-weight:800;margin:14px 0 2px}
 .linkline{margin-top:13px}
 .gl{color:#a97b57;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.guard{margin:26px 0 0;padding:13px 15px;border-radius:13px;background:rgba(255,255,255,.72);border:1px dashed #e3d4c4;font-size:12.8px;line-height:1.8;color:#8e7e6e}
+.guard b{color:#a97b57;font-weight:800}
+.ntip{font-size:12.5px;color:#a3968a;margin:0;line-height:1.7}
+.near{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ncard{background:rgba(255,255,255,.86);border:1px solid #e9dfd2;border-radius:14px;padding:9px 9px 11px;text-align:center;cursor:pointer;transition:transform .16s,box-shadow .2s}
+.ncard:active{transform:scale(.972)}
+.ncard img{width:100%;display:block;border-radius:10px;mix-blend-mode:multiply}
+.nname{font-size:13.5px;font-weight:700;margin-top:7px}
+.nslogan{font-size:10.5px;color:#a99c90;line-height:1.45;margin-top:3px}
 
 .modal{position:fixed;inset:0;background:rgba(40,32,28,.72);display:none;align-items:center;justify-content:center;z-index:99;padding:20px}
 .modal.show{display:flex}
@@ -122,6 +142,8 @@ h1 em{font-style:normal;color:#b07a55}
   <div class="slogan" id="rSlogan"></div>
   <div class="blk"><h3>为什么是你</h3><ul id="rWhy"></ul></div>
   <div class="blk"><h3>隐藏特质 &amp; 小彩蛋</h3><ul id="rEgg"></ul></div>
+  <div class="blk"><h3>你隔壁的猫</h3><p class="ntip">和你最像的另外两只，很多人会把它们搞混。点开看看。</p><div class="near" id="rNear"></div></div>
+  <p class="guard"><b>认准卡上的 @ivy。</b>网上的转存图大多没有它——那些页面不是我做的，做完也存不到结果卡。</p>
   <div class="acts">
     <button class="btn main" onclick="makeCard()">生成结果卡（可存图发笔记）</button>
     <button class="btn ghost" onclick="copyShare()" id="copyBtn">复制分享语和链接</button>
@@ -441,7 +463,31 @@ function fill(cat){
   cat.w.forEach(t=>{const li=document.createElement("li");li.textContent=t;w.appendChild(li)});
   cat.e.forEach(t=>{const li=document.createElement("li");li.textContent=t;e.appendChild(li)});
   document.getElementById("rSlogan").dataset.cat=cat.n;
+  /* 你隔壁的猫：按同一套校准后的向量算最相近的两只 */
+  const near=nearCats(cat), box=document.getElementById("rNear");
+  box.innerHTML="";
+  near.forEach(c=>{
+    const d=document.createElement("div");
+    d.className="ncard";
+    const im=document.createElement("img");im.src=c.img;im.alt=c.n;im.loading="lazy";
+    const nm=document.createElement("div");nm.className="nname";nm.textContent=c.n;
+    const sl=document.createElement("div");sl.className="nslogan";sl.textContent="「"+c.s+"」";
+    d.appendChild(im);d.appendChild(nm);d.appendChild(sl);
+    d.onclick=()=>openCat(CATS.indexOf(c));
+    box.appendChild(d);
+  });
   window.CUR=cat;
+}
+
+/* 找最相近的两只猫（用题都不影响的向量空间） */
+function nearCats(cat){
+  const base=cat.d.map((v,i)=>v*20-BASE[i]);
+  return CATS.filter(c=>c!==cat).map(c=>{
+    const f=c.d.map((v,i)=>v*20-BASE[i]);
+    let dot=0,na=0,nb=0;
+    for(let i=0;i<6;i++){dot+=base[i]*f[i];na+=base[i]*base[i];nb+=f[i]*f[i]}
+    return {c:c,sim:dot/(Math.sqrt(na*nb)||1)};
+  }).sort((a,b)=>b.sim-a.sim).slice(0,2).map(o=>o.c);
 }
 
 function copyShare(){
